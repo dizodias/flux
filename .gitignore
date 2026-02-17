@@ -1,0 +1,12 @@
+# Dependências
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Compilação
+dist/
+build/
+
+# Variáveis de ambiente (Segurança!)
+.env
+.env.local

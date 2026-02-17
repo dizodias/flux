@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+/* @theme {
+    --font-sans: 'Inter', 'San Francisco', system-ui, sans-serif;
+  }
+*/
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  /* Agora ele vai encontrar a cor aurora-bg porque linkamos o config acima */
+  @apply bg-aurora-bg text-gray-100 font-sans antialiased overflow-x-hidden;
+}
+
+.glass-panel {
+  @apply bg-white/10 backdrop-blur-xl border border-glass-border shadow-glass;
+}
