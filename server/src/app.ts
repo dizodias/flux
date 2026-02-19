@@ -14,8 +14,13 @@ const app = express();
 app.use(express.json());
 app.use(helmet());
 app.use(cors({
-  origin: '*',
-  credentials: true
+  origin: [
+    'https://fluxfinance-hazel.vercel.app',
+    'http://localhost:5173',
+    'http://localhost:5174'
+  ],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 // API Routes
