@@ -1,54 +1,58 @@
 import mongoose, { Document, Schema } from 'mongoose';
 import bcrypt from 'bcryptjs';
 
-// 1. Interface TypeScript
 export interface IUser extends Document {
   name: string;
   email: string;
   passwordHash: string;
+  // --- Separated Categories ---
+  incomeCategories: string[];
+  expenseCategories: string[];
+  preferences: {
+    showExpenseChart: boolean;
+    showIncomeChart: boolean;
+    showChartPercentages: boolean;
+    currency: { type: String, default: 'USD' },
+    language: { type: String, default: 'en' },
+    theme: { type: String, default: 'dark' }
+  };
   matchPassword(enteredPassword: string): Promise<boolean>;
 }
 
-// 2. Definição do Schema
 const UserSchema: Schema = new Schema(
   {
-    name: {
-      type: String,
-      required: true,
+    name: { type: String, required: true },
+    email: { type: String, required: true, unique: true, trim: true, lowercase: true },
+    passwordHash: { type: String, required: true },
+    
+    // Default categories separated by type
+    incomeCategories: {
+      type: [String],
+      default: ['Salário', 'Investimentos', 'Freelance', 'Outros'],
     },
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-      trim: true,
-      lowercase: true,
+    expenseCategories: {
+      type: [String],
+      default: ['Alimentação', 'Moradia', 'Transporte', 'Saúde', 'Educação', 'Lazer'],
     },
-    passwordHash: {
-      type: String,
-      required: true,
-    },
+    
+    preferences: {
+      showExpenseChart: { type: Boolean, default: true },
+      showIncomeChart: { type: Boolean, default: false },
+      showChartPercentages: { type: Boolean, default: true },
+      currency: { type: String, default: 'USD' },
+      language: { type: String, default: 'en' },
+      theme: { type: String, default: 'dark' }
+    }
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
-// 3. Middleware de Criptografia
-UserSchema.pre('save', async function (this: IUser, next: any) {
-  if (!this.isModified('passwordHash')) {
-    return next();
-  }
-
-  try {
-    const salt = await bcrypt.genSalt(10);
-    this.passwordHash = await bcrypt.hash(this.passwordHash, salt);
-    next();
-  } catch (error) {
-    next(error);
-  }
+UserSchema.pre('save', async function () {
+  if (!this.isModified('passwordHash')) return;
+  const salt = await bcrypt.genSalt(10);
+  this.passwordHash = await bcrypt.hash(this.passwordHash as string, salt);
 });
 
-// 4. Método de Comparação de Senha
 UserSchema.methods.matchPassword = async function (enteredPassword: string): Promise<boolean> {
   return await bcrypt.compare(enteredPassword, this.passwordHash);
 };

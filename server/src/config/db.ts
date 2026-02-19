@@ -2,12 +2,16 @@ import mongoose from 'mongoose';
 
 const connectDB = async (): Promise<void> => {
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URI || '');
+    const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/flux_finance';
+
+    console.log(`🔌 Tentando conectar em: ${uri}`);
+
+    const conn = await mongoose.connect(uri);
     
     console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
     console.error(`❌ Error: ${(error as Error).message}`);
-    process.exit(1); // Encerra o processo se falhar
+    process.exit(1); 
   }
 };
 
