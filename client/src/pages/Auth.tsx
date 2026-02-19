@@ -4,10 +4,12 @@ import { GlassCard } from '../components/ui/GlassCard';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { Wallet, ArrowRight } from 'lucide-react';
-import { toast } from 'sonner'; // <--- IMPORT DO TOAST
+import { toast } from 'sonner';
 import api from '../services/api';
+import { useNavigate } from 'react-router-dom';
 
 export const AuthPage: React.FC = () => {
+  const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -61,7 +63,7 @@ export const AuthPage: React.FC = () => {
       }
 
       setTimeout(() => {
-        window.location.href = '/dashboard';
+        navigate('/dashboard');
       }, 1000);
 
     } catch (err: any) {
