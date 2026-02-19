@@ -310,7 +310,7 @@ export const Dashboard: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-2 md:gap-4">
                       <span className={`font-bold text-base md:text-lg ${t.type === 'income' ? 'text-emerald-500' : 'text-red-500'}`}>{t.type === 'expense' && '- '}{formatCurrency(t.amount, currency)}</span>
-                      <button onClick={() => { setTransactionToEdit(t); setIsModalOpen(true); }} className={`p-2 rounded-lg transition-colors md:opacity-0 md:group-hover:opacity-100 ${!isDark ? 'text-gray-400 hover:text-aurora-cyan hover:bg-blue-50' : 'text-gray-500 hover:text-aurora-cyan hover:bg-aurora-cyan/10'}`}><Pencil size={18} /></button>
+                      <button onClick={() => handleEdit(t)} className={`p-2 rounded-lg transition-colors md:opacity-0 md:group-hover:opacity-100 ${!isDark ? 'text-gray-400 hover:text-aurora-cyan hover:bg-blue-50' : 'text-gray-500 hover:text-aurora-cyan hover:bg-aurora-cyan/10'}`}><Pencil size={18} /></button>
                       <button onClick={() => handleDelete(t._id)} className={`p-2 rounded-lg transition-colors md:opacity-0 md:group-hover:opacity-100 ${!isDark ? 'text-gray-400 hover:text-red-500 hover:bg-red-50' : 'text-gray-500 hover:text-red-400 hover:bg-red-500/10'}`}><Trash2 size={18} /></button>
                     </div>
                   </GlassCard>
