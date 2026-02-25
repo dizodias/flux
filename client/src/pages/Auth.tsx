@@ -1,17 +1,21 @@
+// --- Dependencies ---
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Wallet, ArrowRight, AlertCircle } from 'lucide-react';
+
+// --- UI Components ---
 import { GlassCard } from '../components/ui/GlassCard';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
-import { Wallet, ArrowRight } from 'lucide-react';
-import { toast } from 'sonner';
+
+// --- Services ---
 import api from '../services/api';
-import { useNavigate } from 'react-router-dom';
 
 export const AuthPage: React.FC = () => {
-  const navigate = useNavigate();
-  const [isLogin, setIsLogin] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
+  // --- Local State ---
+  const [isLogin, setIsLogin] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -20,63 +24,59 @@ export const AuthPage: React.FC = () => {
     confirmPassword: ''
   });
 
+  // --- Handlers ---
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    if (error) setError(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError(null);
 
     try {
       let response;
       
       if (isLogin) {
-        // --- LOGIN ---
         response = await api.post('/auth/login', {
           email: formData.email,
           password: formData.password
         });
-        toast.success('Bem-vindo de volta!');
       } else {
-        // --- REGISTRO ---
         if (formData.password !== formData.confirmPassword) {
-          toast.error("As senhas não coincidem!");
-          setIsLoading(false);
-          return;
+          throw new Error("Passwords do not match.");
         }
+        
         response = await api.post('/auth/register', {
           name: formData.name,
           email: formData.email,
           password: formData.password
         });
-        toast.success('Conta criada com sucesso!');
       }
 
-      const { token, name, preferences } = response.data.data;
+      // Extract and persist session data
+      const { token, name } = response.data.data;
       localStorage.setItem('flux_token', token);
-      localStorage.setItem('flux_user_name', name); 
+      localStorage.setItem('flux_user_name', name);
       
-      if (preferences) {
-        if (preferences.language) localStorage.setItem('flux_lang', preferences.language);
-        if (preferences.theme) localStorage.setItem('flux_theme', preferences.theme);
-      }
-
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 1000);
+      // Force navigation to clear state and reload context
+      window.location.href = '/dashboard';
 
     } catch (err: any) {
-      const message = err.response?.data?.error || err.message || "Ocorreu um erro inesperado.";
-      toast.error(message);
+      const message = err.response?.data?.error || err.message || "An unexpected error occurred.";
+      setError(message);
     } finally {
       setIsLoading(false);
     }
   };
 
+  // --- Render ---
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative z-10">
       <div className="w-full max-w-md">
+        
+        {/* Header Section */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center p-3 rounded-full bg-white/5 border border-white/10 mb-4 backdrop-blur-md shadow-neon">
             <Wallet className="w-8 h-8 text-aurora-cyan" />
@@ -85,11 +85,19 @@ export const AuthPage: React.FC = () => {
             Flux Finance
           </h1>
           <p className="text-gray-400 mt-2">
-            {isLogin ? 'Bem-vindo de volta ao fluxo.' : 'Comece a controlar seu futuro.'}
+            {isLogin ? 'Welcome back to the flow.' : 'Start controlling your future.'}
           </p>
         </div>
 
+        {/* Form Section */}
         <GlassCard className="border-t-white/30">
+          {error && (
+            <div className="mb-4 p-3 rounded-lg bg-red-500/20 border border-red-500/50 text-red-200 text-sm flex items-center gap-2">
+              <AlertCircle size={16} />
+              {error}
+            </div>
+          )}
+
           <AnimatePresence mode="wait">
             <motion.form
               key={isLogin ? 'login' : 'register'}
@@ -101,33 +109,65 @@ export const AuthPage: React.FC = () => {
               onSubmit={handleSubmit}
             >
               {!isLogin && (
-                <Input name="name" placeholder="Seu Nome" label="Nome Completo" value={formData.name} onChange={handleChange} required />
+                <Input 
+                  name="name" 
+                  placeholder="Your Name" 
+                  label="Full Name" 
+                  value={formData.name}
+                  onChange={handleChange}
+                />
               )}
-              <Input name="email" placeholder="seu@email.com" label="Email" type="email" value={formData.email} onChange={handleChange} required />
-              <Input name="password" placeholder="••••••••" label="Senha" type="password" value={formData.password} onChange={handleChange} required />
+              
+              <Input 
+                name="email" 
+                placeholder="your@email.com" 
+                label="Email" 
+                type="email" 
+                value={formData.email}
+                onChange={handleChange}
+              />
+              
+              <Input 
+                name="password" 
+                placeholder="••••••••" 
+                label="Password" 
+                type="password" 
+                value={formData.password}
+                onChange={handleChange}
+              />
+              
               {!isLogin && (
-                <Input name="confirmPassword" placeholder="••••••••" label="Confirmar Senha" type="password" value={formData.confirmPassword} onChange={handleChange} required />
+                <Input 
+                  name="confirmPassword" 
+                  placeholder="••••••••" 
+                  label="Confirm Password" 
+                  type="password" 
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                />
               )}
 
               <Button type="submit" className="mt-2 group" isLoading={isLoading}>
-                {isLogin ? 'Entrar no Sistema' : 'Criar Conta Grátis'}
+                {isLogin ? 'Sign In' : 'Create Free Account'}
                 {!isLoading && <ArrowRight className="w-4 h-4 inline-block ml-2 group-hover:translate-x-1 transition-transform" />}
               </Button>
             </motion.form>
           </AnimatePresence>
 
+          {/* Toggle Auth Mode */}
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-400">
-              {isLogin ? 'Ainda não tem conta?' : 'Já tem uma conta?'}
+              {isLogin ? "Don't have an account yet?" : 'Already have an account?'}
               <button 
                 type="button"
                 onClick={() => {
                   setIsLogin(!isLogin);
+                  setError(null);
                   setFormData({ name: '', email: '', password: '', confirmPassword: '' });
                 }}
                 className="ml-2 text-aurora-cyan hover:text-aurora-pink transition-colors font-medium underline decoration-transparent hover:decoration-aurora-pink underline-offset-4"
               >
-                {isLogin ? 'Crie agora' : 'Faça login'}
+                {isLogin ? 'Sign up now' : 'Sign in'}
               </button>
             </p>
           </div>
