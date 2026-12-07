@@ -9,6 +9,7 @@ import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 
 // --- Services ---
+import { isAxiosError } from 'axios';
 import api from '../services/api';
 
 export const AuthPage: React.FC = () => {
@@ -63,8 +64,12 @@ export const AuthPage: React.FC = () => {
       // Force navigation to clear state and reload context
       window.location.href = '/dashboard';
 
-    } catch (err: any) {
-      const message = err.response?.data?.error || err.message || "An unexpected error occurred.";
+    } catch (err) {
+      const message = isAxiosError<{ error?: string }>(err)
+        ? err.response?.data?.error || err.message
+        : err instanceof Error
+          ? err.message
+          : 'An unexpected error occurred.';
       setError(message);
     } finally {
       setIsLoading(false);

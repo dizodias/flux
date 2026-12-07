@@ -35,7 +35,7 @@ export const NewTransactionModal: React.FC<NewTransactionModalProps> = ({
   isOpen, onClose, onSuccess, transactionToEdit, lang 
 }) => {
   const t = translations[lang].modal;
-  const catsT = (translations[lang] as any).categories;
+  const catsT = (translations[lang].categories as Record<string, string>);
   const today = new Date().toISOString().split('T')[0];
 
   const [isLoading, setIsLoading] = useState(false);
@@ -96,7 +96,7 @@ export const NewTransactionModal: React.FC<NewTransactionModalProps> = ({
       const res = await api.get('/auth/profile');
       setIncomeCategories(res.data.data.incomeCategories || []);
       setExpenseCategories(res.data.data.expenseCategories || []);
-    } catch (error) {
+    } catch {
       console.error('Failed to load categories');
     }
   };
@@ -120,7 +120,7 @@ export const NewTransactionModal: React.FC<NewTransactionModalProps> = ({
       await api.put('/auth/profile', payload);
       setCategory(newCat);
       setNewCategoryName('');
-    } catch (error) {
+    } catch {
       alert('Error creating category');
     }
   };
@@ -146,7 +146,7 @@ export const NewTransactionModal: React.FC<NewTransactionModalProps> = ({
       
       onSuccess();
       onClose();
-    } catch (error) {
+    } catch {
       alert('Error saving transaction');
     } finally {
       setIsLoading(false);

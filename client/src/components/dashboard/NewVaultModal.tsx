@@ -33,7 +33,7 @@ export const NewVaultModal: React.FC<NewVaultModalProps> = ({ isOpen, onClose, o
       setName(''); setTargetAmount(''); setColor(PRESET_COLORS[0]);
       onSuccess();
       onClose();
-    } catch (error) {
+    } catch {
       alert('Error creating vault');
     } finally {
       setIsLoading(false);

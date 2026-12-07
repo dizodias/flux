@@ -59,26 +59,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     e.preventDefault();
     setLoading(true);
     try {
-      const payload: any = { name };
+      const payload: { name: string; password?: string } = { name };
       if (password) payload.password = password;
       const response = await api.put('/auth/profile', payload);
       
       localStorage.setItem('flux_user_name', response.data.data.name);
       toast.success(currentLang === 'pt' ? 'Perfil atualizado!' : 'Profile updated!');
-    } catch (error) {
+    } catch {
       toast.error('Error updating profile');
     } finally {
       setLoading(false);
     }
   };
 
-  const updatePreference = async (key: keyof Preferences, value: any) => {
+  const updatePreference = async <K extends keyof Preferences>(key: K, value: Preferences[K]) => {
     const updated = { ...preferences, [key]: value };
     setPreferences(updated); // Optimistic UI update
     
     try {
       await api.put('/auth/profile', { preferences: updated });
-    } catch (error) {
+    } catch {
       console.error('Failed to save preference');
       toast.error('Failed to save preferences');
     }

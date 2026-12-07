@@ -92,7 +92,7 @@ export const Dashboard: React.FC = () => {
       try {
         const res = await api.get('/auth/profile');
         if (res.data.data.preferences) setPreferences(res.data.data.preferences);
-      } catch (e) { 
+      } catch { 
         console.error('Error loading profile'); 
       }
     };
@@ -105,17 +105,17 @@ export const Dashboard: React.FC = () => {
       const y = currentDate.getFullYear();
       
       const tRes = await api.get(`/transactions?month=${m}&year=${y}`);
-      const tData = tRes.data.data;
+      const tData: Transaction[] = tRes.data.data;
       setTransactions(tData);
       
-      const inc = tData.filter((t: any) => t.type === 'income').reduce((a: number, c: any) => a + c.amount, 0);
-      const exp = tData.filter((t: any) => t.type === 'expense').reduce((a: number, c: any) => a + c.amount, 0);
+      const inc = tData.filter((t) => t.type === 'income').reduce((a, c) => a + c.amount, 0);
+      const exp = tData.filter((t) => t.type === 'expense').reduce((a, c) => a + c.amount, 0);
       setSummary({ income: inc, expense: exp, total: inc - exp });
 
       const vRes = await api.get('/vaults');
       setVaults(vRes.data.data);
 
-    } catch (error) { 
+    } catch { 
       toast.error(lang === 'pt' ? 'Erro ao carregar dados' : 'Failed to fetch data'); 
     }
   };
@@ -135,7 +135,7 @@ export const Dashboard: React.FC = () => {
         await api.delete(`/vaults/${id}`);
         toast.success(lang === 'pt' ? 'Cofre removido!' : 'Vault deleted!');
         fetchData();
-      } catch (err) {
+      } catch {
         toast.error('Erro ao deletar cofre');
       }
     }
@@ -150,7 +150,7 @@ export const Dashboard: React.FC = () => {
         await api.delete(`/transactions/${id}`);
         toast.success(lang === 'pt' ? 'Transação removida!' : 'Transaction deleted!');
         setCurrentDate(new Date(currentDate.getTime())); 
-      } catch(err) {
+      } catch {
         toast.error('Erro ao deletar transação');
       }
     }
@@ -303,7 +303,7 @@ export const Dashboard: React.FC = () => {
                       <div className="flex flex-col">
                         <p className={`font-bold text-base md:text-lg truncate max-w-[120px] md:max-w-xs ${textLightStyle}`}>{t.title}</p>
                         <div className="flex flex-col md:flex-row md:items-center gap-0 md:gap-2 text-xs text-gray-400">
-                          <span className={`px-1.5 py-0.5 rounded w-fit ${!isDark ? 'bg-gray-100 text-gray-500' : 'bg-white/5 text-gray-300'}`}>{(translations[lang] as any).categories?.[t.category] || t.category}</span>
+                          <span className={`px-1.5 py-0.5 rounded w-fit ${!isDark ? 'bg-gray-100 text-gray-500' : 'bg-white/5 text-gray-300'}`}>{(translations[lang].categories as Record<string, string>)[t.category] || t.category}</span>
                           <span className="hidden md:inline">•</span><span>{formatDate(t.date)}</span>
                         </div>
                       </div>
@@ -328,7 +328,7 @@ export const Dashboard: React.FC = () => {
         
         {/* --- FOOTER CREDITS --- */}
         <footer className="w-full text-center pt-12 pb-4 text-sm text-gray-500 border-t border-white/5 mt-8">
-          {(translations[lang] as any).landing.credits} <a href="https://github.com/dizodias" target="_blank" rel="noopener noreferrer" className="text-aurora-cyan hover:text-aurora-purple transition-colors font-medium">dizodias</a>
+          {translations[lang].landing.credits} <a href="https://github.com/dizodias" target="_blank" rel="noopener noreferrer" className="text-aurora-cyan hover:text-aurora-purple transition-colors font-medium">dizodias</a>
         </footer>
       </div>
     </div>

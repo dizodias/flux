@@ -30,7 +30,7 @@ export const VaultAddMoneyModal: React.FC<VaultAddMoneyModalProps> = ({ isOpen, 
       setAmount('');
       onSuccess();
       onClose();
-    } catch (error) {
+    } catch {
       alert('Error adding money');
     } finally {
       setIsLoading(false);

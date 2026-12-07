@@ -1,61 +1,78 @@
 # 🌌 Flux Finance
-**Next-Generation Personal Finance SaaS**
 
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![CI](https://github.com/dizodias/flux/actions/workflows/ci.yml/badge.svg)](https://github.com/dizodias/flux/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-fluxfinance--hazel.vercel.app-7c3aed)](https://fluxfinance-hazel.vercel.app)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
+![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
 
-> **Live Demo:** [https://fluxfinance-hazel.vercel.app](https://fluxfinance-hazel.vercel.app)
+[🇧🇷 Leia em português](README.pt-BR.md)
 
-## 📌 About The Project
+> A full-stack personal finance app: track income and expenses, project recurring transactions and save toward goals, in your own currency and language.
 
-Flux Finance is a modern, full-stack Personal Finance Management (PFM) application designed to transcend traditional, clunky spreadsheets. Built with a focus on **Premium UX/UI (Glassmorphism)** and **Scalable Architecture**, it empowers users to control their finances, forecast their balance, and track their life goals.
+## Features
 
-This project was built to demonstrate proficiency in end-to-end software development, including RESTful API design, secure authentication, database modeling, responsive frontend architecture, and modern cloud deployment.
+- **Recurring transactions:** daily, weekly, biweekly, monthly or yearly entries are generated ahead of time, so the balance reflects what is coming, not only what already happened.
+- **Goal vaults:** savings goals ("New car", "Trip") with progress bars and deposits.
+- **Analytics:** pie and bar charts of income and expenses by category (Recharts).
+- **Multi-currency:** amounts formatted for BRL, USD, EUR and GBP in the right locale.
+- **English and Portuguese**, with preferences (language, theme, currency) saved to the account and applied on every device at login.
 
-### ✨ Key Features
-* **Smart Forecasting Engine:** Automated projection of recurring transactions (daily, weekly, monthly, yearly) to accurately predict future balances.
-* **Goal Vaults:** Visual savings accounts with dynamic progress bars to track financial goals (e.g., "New Car", "Travel").
-* **Cross-Device Sync:** User preferences (Language, Theme, Main Currency) are securely stored in the cloud and instantly applied upon login.
-* **Internationalization (i18n):** Native support for English and Portuguese.
-* **Multi-Currency Support:** Mathematical and visual formatting for USD, EUR, GBP, and BRL.
-* **Interactive Analytics:** Dynamic, customizable charts (Pie/Bar) built with Recharts.
+## Architecture
 
-## 🛠 Tech Stack & Architecture
+```text
+client/  React 19 + Vite + TypeScript SPA  ──HTTP/JSON──▶  server/  Express + TypeScript REST API  ──▶  MongoDB Atlas
+         Tailwind, Framer Motion, Recharts                          JWT auth, Zod validation, Helmet
+         deployed on Vercel                                          deployed on Render
+```
 
-**Frontend (Client):**
-* **Core:** React 18, Vite, TypeScript.
-* **Styling:** Tailwind CSS (Custom Aurora/Neon theme), Framer Motion (Fluid animations).
-* **State & Routing:** React Router DOM (SPA Architecture).
-* **Data Visualization & UI:** Recharts, Lucide React, Sonner (Toast notifications).
+| Layer | Choice |
+| --- | --- |
+| Client | React 19, Vite, TypeScript, React Router, React Hook Form + Zod, Tailwind CSS, Framer Motion, Recharts |
+| API | Node.js, Express, TypeScript |
+| Data | MongoDB Atlas with Mongoose |
+| Security | JWT (30-day sessions), bcrypt password hashing, Zod request validation, Helmet, CORS |
+| Quality | ESLint, Vitest (client and API), GitHub Actions on every push |
 
-**Backend (Server):**
-* **Core:** Node.js, Express, TypeScript.
-* **Database:** MongoDB (Atlas), Mongoose (ODM).
-* **Security & Validation:** JWT (JSON Web Tokens), Bcrypt.js (Password hashing), Zod (Strict schema validation), Helmet, CORS.
+Every API response uses the same envelope, `{ success, data, error }`, so the client handles success and failure in one place.
 
-**Infrastructure & Deployment:**
-* **Frontend:** Vercel
-* **Backend:** Render
-* **Database:** MongoDB Atlas Cloud
+## Getting started
 
-## 🚀 Getting Started Locally
+**Prerequisites:** Node.js 20+ and a MongoDB database (a free Atlas cluster works).
 
-To run this project on your local machine:
+```bash
+git clone https://github.com/dizodias/flux.git
+cd flux
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/dizodias/flux-finance.git](https://github.com/dizodias/flux-finance.git)
-2. **Setup Backend:**
-   ```bash
-    cd server
-    npm install
-    # Create a .env file based on .env.example with your MONGO_URI and JWT_SECRET
-    npm run dev
-3. **Setup Frontend:**
-   ```bash
-    cd ../client
-    npm install
-    npm run dev
+**API**
+
+```bash
+cd server
+npm install
+cp .env.example .env   # set MONGO_URI and JWT_SECRET
+npm run dev            # http://localhost:5000
+```
+
+**Client** (in a second terminal)
+
+```bash
+cd client
+npm install
+cp .env.example .env   # VITE_API_URL, defaults to http://localhost:5000/api
+npm run dev            # http://localhost:5173
+```
+
+## Tests
+
+```bash
+cd server && npm test   # auth middleware, JWT, response envelope
+cd client && npm test   # currency and date formatting
+```
+
+CI runs lint, tests and the production build for both apps on every push.
+
+## License
+
+MIT © 2026 [Lucas Geisler Dias](https://dizodias.com). See [LICENSE](LICENSE).

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid, type PieLabelRenderProps } from 'recharts';
 import { PieChart as PieIcon, BarChart as BarIcon } from 'lucide-react';
 import { GlassCard } from '../ui/GlassCard';
 import { translations } from '../../utils/translations';
@@ -31,7 +31,7 @@ export const CategoryChart: React.FC<CategoryChartProps> = ({
 }) => {
   const [chartType, setChartType] = useState<ChartType>('pie');
   const t = translations[lang];
-  const catsT = (translations[lang] as any).categories;
+  const catsT = (translations[lang].categories as Record<string, string>);
 
   // --- Data Processing ---
 
@@ -58,8 +58,8 @@ export const CategoryChart: React.FC<CategoryChartProps> = ({
 
   // --- Helpers ---
 
-  const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
-    if (percent < 0.05) return null;
+  const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: PieLabelRenderProps) => {
+    if (percent === undefined || midAngle === undefined || percent < 0.05) return null;
     const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
     const x = cx + radius * Math.cos(-midAngle * Math.PI / 180);
     const y = cy + radius * Math.sin(-midAngle * Math.PI / 180);
@@ -106,7 +106,7 @@ export const CategoryChart: React.FC<CategoryChartProps> = ({
               <Tooltip 
                 contentStyle={{ backgroundColor: isDark ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.95)', borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)', borderRadius: '12px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)', backdropFilter: 'blur(10px)', color: isDark ? '#fff' : '#000'}}
                 itemStyle={{ color: isDark ? '#fff' : '#374151' }}
-                formatter={(value: any) => [formatCurrency(Number(value), currency), t.charts.value]} 
+                formatter={(value) => [formatCurrency(Number(value), currency), t.charts.value]} 
               />
               <Legend verticalAlign="bottom" height={36} iconType="circle" formatter={(value) => <span style={{ color: TEXT_COLOR }}>{value}</span>}/>
             </PieChart>
@@ -119,7 +119,7 @@ export const CategoryChart: React.FC<CategoryChartProps> = ({
                 cursor={{ fill: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }}
                 contentStyle={{ backgroundColor: isDark ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.95)', borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)', borderRadius: '12px'}}
                 itemStyle={{ color: isDark ? '#fff' : '#374151' }}
-                formatter={(value: any) => [formatCurrency(Number(value), currency), t.charts.value]}
+                formatter={(value) => [formatCurrency(Number(value), currency), t.charts.value]}
               />
               <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={20}>
                 {data.map((_entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
